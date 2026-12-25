@@ -11,6 +11,8 @@ type Challenge = {
   depositCount: number;
   selectedNumbers: number[];
   createdAt: number;
+  startedAt?: number;
+  completedAt?: number;
 };
 
 type ChallengeContextData = {
@@ -68,19 +70,58 @@ export function ChallengeProvider({ children }: any) {
   }, [challenges]);
 
   function addChallenge(challenge: Challenge) {
-    setChallenges((prev) => [...prev, challenge]);
+    const now = Date.now();
+
+    const startedAt = challenge.selectedNumbers.length > 0 ? now : undefined;
+
+    const completedAt =
+      challenge.selectedNumbers.length >= challenge.depositCount
+        ? now
+        : undefined;
+
+    setChallenges((prev) => [
+      ...prev,
+      {
+        ...challenge,
+        ...(startedAt !== undefined ? { startedAt } : {}),
+        ...(completedAt !== undefined ? { completedAt } : {}),
+      },
+    ]);
   }
 
   function updateChallenge(id: string, selectedNumbers: number[]) {
     setChallenges((prev) =>
-      prev.map((challenge) =>
-        challenge.id === id
-          ? {
-              ...challenge,
-              selectedNumbers,
-            }
-          : challenge,
-      ),
+      prev.map((challenge) => {
+        if (challenge.id !== id) return challenge;
+
+        const now = Date.now();
+
+        const startedAt =
+          challenge.startedAt || (selectedNumbers.length > 0 ? now : undefined);
+
+        const isCompleted = selectedNumbers.length >= challenge.depositCount;
+
+        const completedAt = isCompleted
+          ? challenge.completedAt || now
+          : undefined;
+
+        const updatedChallenge = {
+          ...challenge,
+          selectedNumbers,
+        };
+
+        if (startedAt !== undefined) {
+          Object.assign(updatedChallenge, { startedAt });
+        }
+
+        if (completedAt !== undefined) {
+          Object.assign(updatedChallenge, { completedAt });
+        } else {
+          delete (updatedChallenge as any).completedAt;
+        }
+
+        return updatedChallenge;
+      }),
     );
   }
   function removeChallenge(id: string) {

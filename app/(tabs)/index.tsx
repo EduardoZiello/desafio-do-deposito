@@ -141,6 +141,19 @@ export default function HomeScreen() {
                 {challenge.selectedNumbers.length} de {challenge.depositCount}{" "}
                 depósitos
               </Text>
+              {challenge.startedAt && (
+                <Text style={{ color: "#94A3B8", fontSize: 13, marginTop: 10 }}>
+                  Iniciado em:{" "}
+                  {new Date(challenge.startedAt).toLocaleDateString("pt-BR")}
+                </Text>
+              )}
+
+              {challenge.completedAt && (
+                <Text style={{ color: "#FACC15", fontSize: 13, marginTop: 5 }}>
+                  Concluído em:{" "}
+                  {new Date(challenge.completedAt).toLocaleDateString("pt-BR")}
+                </Text>
+              )}
               <View style={styles.challengeFooter}>
                 <Text style={styles.challengeSaved}>
                   R$ {saved.toLocaleString("pt-BR")}
